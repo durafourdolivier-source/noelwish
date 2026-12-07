@@ -98,7 +98,63 @@
     window.startGiftFlow = wrapped;
   }
 
+
+  function improveGiftForm() {
+    const modal = document.getElementById('gift-modal');
+    if (!modal) return;
+    const enhance = () => {
+      modal.querySelectorAll('#gift-name,#gift-email,#gift-sender,#gift-sender-email,#gift-age').forEach(field => {
+        if (!field.required) field.required = true;
+        field.setAttribute('aria-required', 'true');
+        field.setAttribute('aria-describedby', 'gift-error');
+      });
+      modal.querySelectorAll('input[type=email]').forEach(field => {
+        field.autocomplete = 'email';
+        field.inputMode = 'email';
+      });
+      const error = modal.querySelector('#gift-error');
+      if (!error) return;
+      error.setAttribute('role', 'alert');
+      error.setAttribute('aria-live', 'assertive');
+      const message = error.textContent.trim();
+      if (!message || error.dataset.announced === message) return;
+      error.dataset.announced = message;
+      const fields = [...modal.querySelectorAll('input[required],select[required]')];
+      fields.forEach(field => field.setAttribute('aria-invalid', String(!field.checkValidity())));
+      const invalid = fields.find(field => !field.checkValidity());
+      if (invalid) {
+        invalid.focus({preventScroll:true});
+        invalid.scrollIntoView({block:'center',behavior:'smooth'});
+      } else error.scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+    new MutationObserver(enhance).observe(document.getElementById('gift-flow'), {childList:true,subtree:true,characterData:true});
+    modal.addEventListener('input', event => {
+      if (event.target.matches('input,select')) {
+        event.target.removeAttribute('aria-invalid');
+        const error = modal.querySelector('#gift-error');
+        if (error) delete error.dataset.announced;
+      }
+    });
+    const style = document.createElement('style');
+    style.textContent = `
+      #gift-modal .input-error:not(:empty){color:#861326;background:#fff0ef;border:1px solid #a92438;border-left:4px solid #a92438;border-radius:8px;padding:12px;margin-top:14px;font-weight:700;line-height:1.5}
+      #gift-modal [aria-invalid="true"]{border:2px solid #a92438}
+      #gift-modal .field:focus{outline:3px solid #7b182a;outline-offset:2px}
+      #gift-modal .gift-field-label{display:block;margin:16px 0 7px;font-weight:700}
+      @media(max-width:600px){
+        #gift-modal{padding:10px;align-items:center}
+        #gift-modal .gift-panel{width:100%;max-height:calc(100dvh - 20px);padding:36px 18px 18px;overscroll-behavior:contain;scroll-padding-block:24px}
+        #gift-modal .field{font-size:16px;min-height:48px;width:100%;min-width:0}
+        #gift-modal .gift-actions{position:sticky;bottom:-18px;background:#fff5df;padding:12px 0;margin-top:16px;z-index:2;flex-wrap:wrap}
+        #gift-modal .gift-actions button{min-height:48px;flex:1;white-space:normal}
+        #gift-modal .modal-close{min-width:44px;min-height:44px}
+      }`;
+    document.head.appendChild(style);
+    enhance();
+  }
+
   function init() {
+    improveGiftForm();
     addStyles();
     installRecoveryTracking();
     renderConversionBlocks();
