@@ -99,10 +99,39 @@
   }
 
 
+
+  const spanishGiftLabels = {"LETTRE MAGIQUE":"CARTA MÁGICA","Lettre magique":"Carta mágica","Fermer":"Cerrar","Enter the details of the person receiving the surprise, then yours.":"Introduce los datos de quien recibirá la sorpresa y después los tuyos.","Recipient email — the letter will be sent here":"Email del destinatario — la carta se enviará aquí","Your first name — from":"Tu nombre — de parte de","Your email — order confirmation":"Tu email — confirmación del pedido","e.g. Daiane":"Ej. Daiane","e.g. Olivier":"Ej. Olivier","recipient@example.com":"destinatario@ejemplo.com","you@example.com":"tu@ejemplo.com","Add the recipient’s name and email, plus your name and email.":"Introduce el nombre y el email del destinatario, además de tu nombre y tu email.","Add the recipient and sender details, plus the age group.":"Introduce los datos del destinatario y del remitente, además del grupo de edad.","Recipient age group":"Grupo de edad del destinatario","0–3 ans":"0–3 años","4–7 ans":"4–7 años","8–12 ans":"8–12 años","Adolescent":"Adolescente","Adulte":"Adulto","Magique et émouvant":"Mágico y emotivo","Drôle et joyeux":"Divertido y alegre","Doux et familial":"Tierno y familiar","Pour un enfant":"Para un niño","Voyage":"Viajes","Beauté":"Belleza","Gourmand":"Gastronomía","Livres":"Libros","Your personal message…":"Tu mensaje personal…","Choose a style and add your message.":"Elige un tono y añade tu mensaje.","Choose the delivery date and time.":"Elige la fecha y la hora de envío.","Choose a future date and time.":"Elige una fecha y una hora futuras.","Schedule up to 30 days ahead in your current time zone.":"Programa el envío hasta con 30 días de antelación, en tu zona horaria actual.","Their preferences: hobbies, colors, characters, activities, useful sizes…":"Sus gustos: aficiones, colores, personajes, actividades, tallas útiles…","Avoid (optional): allergies, items already owned, dislikes…":"A evitar (opcional): alergias, objetos que ya tiene, gustos…","The note to include in the box…":"El mensaje para incluir en la caja…","The shipping address will be collected securely during payment. The elves prepare the parcel within 7 business days before dispatch.":"La dirección de envío se solicitará de forma segura al pagar. Los elfos preparan el paquete en un plazo de 7 días laborables antes de enviarlo.","Choose a theme, add their preferences and a message.":"Elige un tema, indica sus gustos y añade un mensaje.","Digital delivery by email.":"Envío digital por email.","Physical box — shipping address collected at payment. The elves prepare it within 7 business days before dispatch.":"Caja física — la dirección se solicita al pagar. Los elfos la preparan en un plazo de 7 días laborables antes de enviarla."};
+  function translateSpanishGift(modal) {
+    if (document.documentElement.lang !== 'es') return;
+    const translate = value => {
+      const trimmed = value.trim();
+      if (spanishGiftLabels[trimmed]) return value.replace(trimmed, spanishGiftLabels[trimmed]);
+      for (const key of ['LETTRE MAGIQUE','Lettre magique','Magique et émouvant','Drôle et joyeux','Doux et familial','Pour un enfant','Voyage','Beauté','Gourmand','Livres']) {
+        if (trimmed.endsWith(key)) return value.slice(0, value.lastIndexOf(key)) + spanishGiftLabels[key];
+      }
+      return value;
+    };
+    const walker = document.createTreeWalker(modal, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement.closest('input,textarea,#gift-summary')) continue;
+      if (node.parentElement.tagName === 'OPTION' && !node.parentElement.hasAttribute('value')) node.parentElement.value = node.parentElement.textContent;
+      const translated = translate(node.nodeValue);
+      if (translated !== node.nodeValue) node.nodeValue = translated;
+    }
+    modal.querySelectorAll('[placeholder],[aria-label]').forEach(el => {
+      for (const attr of ['placeholder','aria-label']) {
+        const value = el.getAttribute(attr);
+        if (value && spanishGiftLabels[value]) el.setAttribute(attr, spanishGiftLabels[value]);
+      }
+    });
+  }
+
   function improveGiftForm() {
     const modal = document.getElementById('gift-modal');
     if (!modal) return;
     const enhance = () => {
+      translateSpanishGift(modal);
       modal.querySelectorAll('#gift-name,#gift-email,#gift-sender,#gift-sender-email,#gift-age').forEach(field => {
         if (!field.required) field.required = true;
         field.setAttribute('aria-required', 'true');
