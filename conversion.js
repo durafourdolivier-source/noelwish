@@ -155,6 +155,14 @@
 
   function init() {
     improveGiftForm();
+    const directProduct = new URLSearchParams(location.search).get('personalize');
+    if (directProduct === 'letter') {
+      const cleanUrl = new URL(location.href);
+      cleanUrl.searchParams.delete('personalize');
+      cleanUrl.hash = 'gifts';
+      history.replaceState(null, '', cleanUrl);
+      window.startGiftFlow?.('letter');
+    }
     addStyles();
     installRecoveryTracking();
     renderConversionBlocks();
